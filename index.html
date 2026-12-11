@@ -44,6 +44,36 @@ body{background:#f7f8f9!important;min-width:0}
 .logout-btn{height:30px;padding:0 11px;border:1px solid #d7dde3;border-radius:8px;background:#fff;color:#51606c;font-size:11px;font-weight:700;cursor:pointer}
 .logout-btn:hover{background:#eef1f4}
 @media(max-width:700px){.index-hero{gap:8px!important}.account-tools{gap:5px;font-size:10px}.account-tools #accountName{max-width:60px;overflow:hidden;text-overflow:ellipsis}.logout-btn{padding:0 7px;font-size:10px}}
+
+/* Discontinued-products workflow: editable rows, saved progress, text selection */
+#discontinueModal .discontinue-box{width:min(760px,calc(100vw - 32px));max-width:760px}
+.discontinue-help{font-size:12px;line-height:1.6;color:#6b7580;margin:-5px 0 16px}
+.discontinue-summary{font-size:12px;color:#606b77;background:#f5f7f9;border-radius:9px;padding:10px 12px;margin-bottom:8px;line-height:1.6}
+#discontinueModal .discontinue-list,#discontinueModal .discontinue-copy,#discontinueModal .discontinue-item{user-select:text;-webkit-user-select:text}
+#discontinueModal .discontinue-item{align-items:center;gap:14px;padding:15px 2px}
+#discontinueModal .discontinue-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#discontinueModal .discontinue-copy strong{font-size:14px;color:#262c32;overflow-wrap:anywhere}
+#discontinueModal .discontinue-copy span{font-size:12px;color:#66717c;white-space:pre-wrap;overflow-wrap:anywhere}
+#discontinueModal .discontinue-copy small{font-size:11px;letter-spacing:0;color:#8b949e;font-weight:500;line-height:1.55}
+#discontinueModal .discontinue-actions{display:flex;gap:7px;align-items:end;flex-shrink:0}
+#discontinueModal .discontinue-stage{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:700;color:#75808b}
+#discontinueModal .discontinue-stage-select{min-width:126px;max-width:150px;border:1px solid #cfd7de;border-radius:8px;background:#fff;color:#303b46;padding:7px 9px;font-size:12px;font-weight:700;cursor:pointer;outline-offset:2px}
+#discontinueModal .discontinue-stage-select.is-sent{background:#fff6e7;border-color:#e8d3ae;color:#8d5b12}
+#discontinueModal .discontinue-stage-select.is-confirmed{background:#eaf3ff;border-color:#c6d8f4;color:#2a5c9a}
+#discontinueModal .discontinue-stage-select.is-done{background:#edf7f0;border-color:#cbe3d2;color:#27724b}
+#discontinueModal .discontinue-actions button,#discontinueModal .discontinue-edit-actions button{border:1px solid #dce1e6;background:#fff;color:#555f69;border-radius:8px;padding:7px 9px;font-size:11px;cursor:pointer;white-space:nowrap}
+#discontinueModal .discontinue-actions .discontinue-remove{color:#9b5b5b}
+#discontinueModal .discontinue-item.is-finished .discontinue-copy strong{color:#79868a}
+#discontinueModal .discontinue-edit{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+#discontinueModal .discontinue-edit input{width:100%;min-width:0;border:1px solid #dce1e6;border-radius:8px;padding:9px 10px;font-size:13px;font-family:inherit}
+#discontinueModal .discontinue-edit-actions{display:flex;gap:7px}
+#discontinueModal .discontinue-edit-actions button:first-child{background:#17191c;color:#fff;border-color:#17191c}
+@media(max-width:650px){
+  #discontinueModal .discontinue-item{align-items:stretch;flex-direction:column;gap:9px}
+  #discontinueModal .discontinue-actions{width:100%;flex-wrap:wrap;align-items:end}
+  #discontinueModal .discontinue-stage{flex:1}
+  #discontinueModal .discontinue-stage-select{max-width:none;width:100%}
+}
 </style></head>
 <body><div class="lock-screen" id="lockScreen"><div class="lock-box"><small>PERSONAL DASHBOARD</small><h2>일해라 절해라</h2><p>닉네임과 개인 비밀번호로 로그인하세요.</p><form class="lock-form personal-login" id="lockForm"><label for="lockNickname">닉네임</label><input id="lockNickname" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="닉네임" required><label for="lockPassword">개인 비밀번호</label><input id="lockPassword" type="password" autocomplete="current-password" placeholder="비밀번호" required minlength="6"><button type="submit" id="loginSubmit">내 대시보드 열기</button></form><p class="lock-error" id="lockError" role="alert" aria-live="polite"></p><small class="login-hint">처음 한 번 로그인하면 이후에는 자동으로 접속돼요.</small></div></div><div class="wrap"><header class="index-hero"><div class="index-nav"><h1 class="index-title">일해라 절해라</h1><span class="index-divider">|</span><div class="index-date" id="today"></div></div><div class="account-tools"><span id="accountName"></span><button id="logoutBtn" class="logout-btn" type="button">로그아웃</button></div></header>
 <main class="dashboard">
@@ -57,7 +87,7 @@ body{background:#f7f8f9!important;min-width:0}
 </main></div>
 
 <div class="modal" id="todoEditModal"><div class="modal-box todo-edit-box"><div class="modal-head"><div><small>MY TASK</small><h2>할 일 수정</h2></div><button type="button" class="x" id="todoEditClose">×</button></div><textarea id="todoEditText" spellcheck="false" class="todo-edit-text" placeholder="할 일을 입력하세요"></textarea><div class="todo-edit-actions"><button type="button" id="todoEditCancel">취소</button><button type="button" id="todoEditSave">저장</button></div></div></div>
-<div class="modal" id="discontinueModal"><div class="modal-box discontinue-box"><div class="modal-head"><div><small>PRODUCT WATCH</small><h2>단종 예정리스트</h2></div><button type="button" class="x" id="discontinueClose">×</button></div><form id="discontinueForm" class="discontinue-form"><input id="discontinueProduct" placeholder="상품명을 입력하세요" autocomplete="off"><input id="discontinueMemo" placeholder="메모를 입력하세요 (선택)" autocomplete="off"><button>추가</button></form><div id="discontinueList" class="discontinue-list"></div></div></div>
+<div class="modal" id="discontinueModal"><div class="modal-box discontinue-box" role="dialog" aria-modal="true" aria-labelledby="discontinueTitle"><div class="modal-head"><div><small>PRODUCT WATCH</small><h2 id="discontinueTitle">단종 예정리스트</h2></div><button type="button" class="x" id="discontinueClose" aria-label="단종 예정리스트 닫기">×</button></div><p class="discontinue-help">신청 전 → 공문 발송(처리 대기) → 처리 확인 → 삭제 완료 순서로 관리하세요. 상태를 바꿔도 상품은 목록에 남아요.</p><form id="discontinueForm" class="discontinue-form"><input id="discontinueProduct" placeholder="상품명을 입력하세요" autocomplete="off" aria-label="단종 예정 상품명"><input id="discontinueMemo" placeholder="메모를 입력하세요 (선택)" autocomplete="off" aria-label="상품 메모"><button>추가</button></form><div id="discontinueSummary" class="discontinue-summary" role="status" aria-live="polite"></div><div id="discontinueList" class="discontinue-list"></div></div></div>
 <div class="modal" id="eventModal"><div class="modal-box"><div class="modal-head"><div><small>SCHEDULE</small><h2 id="modalDate"></h2></div><button type="button" class="x" id="closeModal">×</button></div><form id="eventForm" class="event-form range-event-form">
 <div class="event-field event-title-field"><span>일정명</span><input id="eventText" placeholder="일정 내용을 입력하세요" autocomplete="off"></div>
 <label class="event-field date-field"><span>시작일</span><div class="date-display" data-target="eventStart"><input id="eventStartDisplay" type="text" readonly aria-label="시작일"><b>▣</b></div><input id="eventStart" class="native-date" type="date" tabindex="-1"></label>
@@ -137,7 +167,7 @@ async function loadAll(){
  if(n.data[0]){noteId=n.data[0].id;$('#memo').value=n.data[0].content||''}
  events={};c.data.forEach(x=>addEventToMap({id:x.id,text:x.title,start:x.event_date,end:x.end_date||x.event_date,holiday:!!x.is_holiday}));
  rules=k.data.map(x=>({id:x.id,keyword:x.keyword,color:x.color}));
- discontinued=d.data.map(x=>({id:x.id,product:x.product_name,memo:x.memo||''}));
+ discontinued=d.data.map(readDiscontinued);
  drawTodos();drawDiscontinued();drawRules();drawCalendar();
  await window.JeiLeave?.load(dashboardUser);
 }
@@ -263,11 +293,116 @@ $('#todoEditClose').onclick=closeTodoEdit;$('#todoEditCancel').onclick=closeTodo
 $('#todoEditSave').onclick=async()=>{if(!editingTodoId)return;const v=$('#todoEditText').value.trim();if(!v)return;const {error}=await db.from('todos').update({content:v,updated_at:new Date().toISOString()}).eq('id',editingTodoId);if(error)return alert(error.message);const x=todos.find(t=>t.id===editingTodoId);if(x)x.text=v;drawTodos();closeTodoEdit()};
 document.querySelectorAll('.todo-tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.todo-tabs button').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.todo-col').forEach(c=>c.classList.toggle('active',c.dataset.status===btn.dataset.tab))}));
 
-function drawDiscontinued(){$('#discontinueList').innerHTML=discontinued.length?discontinued.map(x=>`<div class="discontinue-item"><div><b>${esc(x.product)}</b>${x.memo?`<p>${esc(x.memo)}</p>`:''}</div><button onclick="doneDiscontinued('${x.id}')">처리완료</button></div>`).join(''):'<p class="empty">등록된 상품이 없어요.</p>'}
-$('#discontinueOpen').onclick=()=>{$('#discontinueModal').classList.add('show');drawDiscontinued()};$('#discontinueClose').onclick=()=>$('#discontinueModal').classList.remove('show');$('#discontinueModal').onclick=e=>{if(e.target===$('#discontinueModal'))$('#discontinueModal').classList.remove('show')};
-$('#discontinueForm').addEventListener('submit',async e=>{e.preventDefault();const product=$('#discontinueProduct').value.trim(),memo=$('#discontinueMemo').value.trim();if(!product)return;const {data,error}=await db.from('discontinued_items').insert({product_name:product,memo}).select().single();if(error)return alert(error.message);discontinued.unshift({id:data.id,product,memo});e.target.reset();drawDiscontinued()});
-window.doneDiscontinued=async id=>{const {error}=await db.from('discontinued_items').delete().eq('id',id);if(error)return alert(error.message);discontinued=discontinued.filter(x=>x.id!==id);drawDiscontinued()};
-
+const DISCONTINUED_STAGES=[
+ {value:'pending',label:'신청 전'},
+ {value:'sent',label:'공문 발송'},
+ {value:'confirmed',label:'처리 확인'},
+ {value:'done',label:'삭제 완료'}
+];
+// The dashboard's own database already has product_name and memo. Keep saved
+// workflow metadata separate from the visible memo without requiring a migration.
+const DISCONTINUED_META_MARKER='\\n\\n[[JEI_DISCONTINUED_STATE_V1]]';
+let editingDiscontinuedId=null;
+function readDiscontinued(row){
+ const raw=String(row.memo||'');
+ const pos=raw.lastIndexOf(DISCONTINUED_META_MARKER);
+ let memo=raw,meta={};
+ if(pos>=0){
+  try{
+   const parsed=JSON.parse(raw.slice(pos+DISCONTINUED_META_MARKER.length));
+   if(parsed && DISCONTINUED_STAGES.some(s=>s.value===parsed.status)){
+    memo=raw.slice(0,pos);meta=parsed;
+   }
+  }catch(_error){/* Older free-text memos remain untouched. */}
+ }
+ return {id:row.id,product:row.product_name,memo,status:meta.status||'pending',sentAt:meta.sentAt||null,confirmedAt:meta.confirmedAt||null,completedAt:meta.completedAt||null};
+}
+function saveDiscontinuedMemo(item){
+ const state={status:item.status,sentAt:item.sentAt||null,confirmedAt:item.confirmedAt||null,completedAt:item.completedAt||null};
+ return (item.memo||'')+DISCONTINUED_META_MARKER+JSON.stringify(state);
+}
+function drawDiscontinued(){
+ const counts=Object.fromEntries(DISCONTINUED_STAGES.map(s=>[s.value,discontinued.filter(x=>x.status===s.value).length]));
+ $('#discontinueSummary').textContent='전체 '+discontinued.length+' · '+DISCONTINUED_STAGES.map(s=>s.label+' '+counts[s.value]).join(' · ');
+ const ordered=[...discontinued].sort((a,b)=>(a.status==='done'?1:0)-(b.status==='done'?1:0));
+ $('#discontinueList').innerHTML=ordered.length?ordered.map(x=>{
+  const editing=editingDiscontinuedId===x.id;
+  const dates=[];
+  if(x.sentAt)dates.push('공문 '+todoDateLabel(x.sentAt));
+  if(x.confirmedAt)dates.push('확인 '+todoDateLabel(x.confirmedAt));
+  if(x.completedAt)dates.push('삭제 '+todoDateLabel(x.completedAt));
+  if(x.status==='sent'&&x.sentAt){
+   const days=Math.max(0,Math.floor((Date.now()-new Date(x.sentAt).getTime())/86400000));
+   if(Number.isFinite(days))dates.push('발송 후 '+days+'일째');
+  }
+  const content=editing
+   ?`<div class="discontinue-edit"><input data-edit="product" aria-label="상품명 수정" value="${esc(x.product)}"><input data-edit="memo" aria-label="메모 수정" value="${esc(x.memo)}"><div class="discontinue-edit-actions"><button type="button" onclick="saveDiscontinuedEdit('${x.id}')">저장</button><button type="button" onclick="cancelDiscontinuedEdit()">취소</button></div></div>`
+   :`<div class="discontinue-copy"><strong>${esc(x.product)}</strong>${x.memo?`<span>${esc(x.memo)}</span>`:''}${dates.length?`<small>${esc(dates.join(' · '))}</small>`:''}</div>`;
+  const actions=editing?'':`<div class="discontinue-actions"><label class="discontinue-stage"><span>진행상황</span><select class="discontinue-stage-select is-${x.status}" aria-label="${esc(x.product)} 진행상황" onchange="setDiscontinuedStatus('${x.id}',this.value,this)">${DISCONTINUED_STAGES.map(s=>`<option value="${s.value}" ${x.status===s.value?'selected':''}>${s.label}</option>`).join('')}</select></label><button type="button" onclick="editDiscontinued('${x.id}')">수정</button><button type="button" class="discontinue-remove" onclick="removeDiscontinued('${x.id}')">목록 삭제</button></div>`;
+  return `<div class="discontinue-item ${x.status==='done'?'is-finished':''}" data-id="${esc(x.id)}">${content}${actions}</div>`;
+ }).join(''):'<p class="empty">등록된 상품이 없어요.</p>';
+}
+$('#discontinueOpen').onclick=()=>{$('#discontinueModal').classList.add('show');drawDiscontinued()};
+$('#discontinueClose').onclick=()=>$('#discontinueModal').classList.remove('show');
+// A text drag ending on the backdrop must not be mistaken for an outside click.
+let discontinueBackdropPressed=false;
+$('#discontinueModal').addEventListener('pointerdown',e=>{discontinueBackdropPressed=e.target===$('#discontinueModal')});
+$('#discontinueModal').addEventListener('click',e=>{
+ if(e.target===$('#discontinueModal')&&discontinueBackdropPressed&&!window.getSelection()?.toString())$('#discontinueModal').classList.remove('show');
+ discontinueBackdropPressed=false;
+});
+$('#discontinueForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const product=$('#discontinueProduct').value.trim(),memo=$('#discontinueMemo').value.trim();
+ if(!product)return;
+ const item={product,memo,status:'pending',sentAt:null,confirmedAt:null,completedAt:null};
+ const button=e.target.querySelector('button');button.disabled=true;
+ try{
+  const {data,error}=await db.from('discontinued_items').insert({product_name:product,memo:saveDiscontinuedMemo(item)}).select().single();
+  if(error)throw error;
+  discontinued.unshift(readDiscontinued(data));e.target.reset();drawDiscontinued();
+ }catch(error){alert('상품 등록 실패: '+error.message)}
+ finally{button.disabled=false}
+});
+window.setDiscontinuedStatus=async(id,status,control)=>{
+ const x=discontinued.find(item=>item.id===id);
+ if(!x||!DISCONTINUED_STAGES.some(s=>s.value===status)||x.status===status)return;
+ const next={...x,status},now=new Date().toISOString();
+ if(status==='pending'){next.sentAt=null;next.confirmedAt=null;next.completedAt=null;}
+ if(status==='sent'){next.sentAt=x.sentAt||now;next.confirmedAt=null;next.completedAt=null;}
+ if(status==='confirmed'){next.confirmedAt=x.confirmedAt||now;next.completedAt=null;}
+ if(status==='done'){next.completedAt=x.completedAt||now;}
+ if(control)control.disabled=true;
+ const {error}=await db.from('discontinued_items').update({memo:saveDiscontinuedMemo(next)}).eq('id',id);
+ if(error){alert('진행상황 저장 실패: '+error.message);drawDiscontinued();return;}
+ Object.assign(x,next);drawDiscontinued();
+};
+window.editDiscontinued=id=>{
+ editingDiscontinuedId=id;drawDiscontinued();
+ $('#discontinueList .discontinue-edit input[data-edit="product"]')?.focus();
+};
+window.cancelDiscontinuedEdit=()=>{editingDiscontinuedId=null;drawDiscontinued()};
+window.saveDiscontinuedEdit=async id=>{
+ const x=discontinued.find(item=>item.id===id);
+ const row=[...document.querySelectorAll('#discontinueList .discontinue-item')].find(el=>el.dataset.id===id);
+ if(!x||!row)return;
+ const product=row.querySelector('[data-edit="product"]').value.trim();
+ const memo=row.querySelector('[data-edit="memo"]').value.trim();
+ if(!product)return alert('상품명을 입력해 주세요.');
+ const next={...x,product,memo};
+ const {error}=await db.from('discontinued_items').update({product_name:product,memo:saveDiscontinuedMemo(next)}).eq('id',id);
+ if(error)return alert('상품 수정 실패: '+error.message);
+ Object.assign(x,next);editingDiscontinuedId=null;drawDiscontinued();
+};
+window.removeDiscontinued=async id=>{
+ const x=discontinued.find(item=>item.id===id);
+ if(!x||!confirm('“'+x.product+'” 상품을 목록에서 완전히 삭제할까요?\\n기록도 함께 사라집니다.'))return;
+ const {error}=await db.from('discontinued_items').delete().eq('id',id);
+ if(error)return alert('상품 삭제 실패: '+error.message);
+ discontinued=discontinued.filter(item=>item.id!==id);
+ if(editingDiscontinuedId===id)editingDiscontinuedId=null;
+ drawDiscontinued();
+};
 let memoTimer;$('#memo').addEventListener('input',()=>{clearTimeout(memoTimer);$('#memoSaved').textContent='저장 중…';memoTimer=setTimeout(async()=>{let r;if(noteId)r=await db.from('notes').update({content:$('#memo').value,updated_at:new Date().toISOString()}).eq('id',noteId);else{r=await db.from('notes').insert({content:$('#memo').value}).select().single();if(r.data)noteId=r.data.id}$('#memoSaved').textContent=r.error?'저장 실패':'저장됨'},500)});
 
 function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}function colorFor(text,holiday=false){if(holiday)return '#fde2e2';const r=rules.find(r=>text.includes(r.keyword));return r?r.color:'#eef0f3'}
