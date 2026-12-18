@@ -22,6 +22,7 @@ body{background:#f7f8f9!important;min-width:0}
 .index-divider{color:#c7cdd3!important;font-size:13px!important;flex:0 0 auto!important;line-height:1!important}
 .index-date{color:#69727c!important;font-size:12px!important;font-weight:700!important;letter-spacing:.01em!important;line-height:1!important;white-space:nowrap!important;height:36px!important;display:inline-flex!important;align-items:center!important}
 .archive-shortcut{height:36px!important;min-height:36px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;flex:0 0 auto!important;text-decoration:none!important;color:#17191c!important;background:#f7f8fa!important;border:1px solid #d7dde3!important;border-radius:11px!important;padding:0 14px!important;font-size:12px!important;font-weight:800!important;line-height:1!important;box-sizing:border-box!important;box-shadow:0 1px 2px rgba(18,24,30,.04)!important;transition:.15s ease!important;white-space:nowrap!important}
+#instagramAiLink[hidden]{display:none!important}
 .archive-shortcut:hover{background:#eef1f3!important;color:#17191c!important;border-color:#ccd3d9!important}
 @media(max-width:600px){
   .wrap{padding:28px 10px 50px!important}
@@ -75,7 +76,7 @@ body{background:#f7f8f9!important;min-width:0}
   #discontinueModal .discontinue-stage-select{max-width:none;width:100%}
 }
 </style></head>
-<body><div class="lock-screen" id="lockScreen"><div class="lock-box"><small>PERSONAL DASHBOARD</small><h2>일해라 절해라</h2><p>닉네임과 개인 비밀번호로 로그인하세요.</p><form class="lock-form personal-login" id="lockForm"><label for="lockNickname">닉네임</label><input id="lockNickname" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="닉네임" required><label for="lockPassword">개인 비밀번호</label><input id="lockPassword" type="password" autocomplete="current-password" placeholder="비밀번호" required minlength="6"><button type="submit" id="loginSubmit">내 대시보드 열기</button></form><p class="lock-error" id="lockError" role="alert" aria-live="polite"></p><small class="login-hint">처음 한 번 로그인하면 이후에는 자동으로 접속돼요.</small></div></div><div class="wrap"><header class="index-hero"><div class="index-nav"><h1 class="index-title">일해라 절해라</h1><span class="index-divider">|</span><div class="index-date" id="today"></div></div><div class="account-tools"><span id="accountName"></span><button id="logoutBtn" class="logout-btn" type="button">로그아웃</button></div></header>
+<body><div class="lock-screen" id="lockScreen"><div class="lock-box"><small>PERSONAL DASHBOARD</small><h2>일해라 절해라</h2><p>닉네임과 개인 비밀번호로 로그인하세요.</p><form class="lock-form personal-login" id="lockForm"><label for="lockNickname">닉네임</label><input id="lockNickname" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="닉네임" required><label for="lockPassword">개인 비밀번호</label><input id="lockPassword" type="password" autocomplete="current-password" placeholder="비밀번호" required minlength="6"><button type="submit" id="loginSubmit">내 대시보드 열기</button></form><p class="lock-error" id="lockError" role="alert" aria-live="polite"></p><small class="login-hint">처음 한 번 로그인하면 이후에는 자동으로 접속돼요.</small></div></div><div class="wrap"><header class="index-hero"><div class="index-nav"><h1 class="index-title">일해라 절해라</h1><span class="index-divider">|</span><div class="index-date" id="today"></div><a id="instagramAiLink" class="archive-shortcut" href="instagram-ai.html" hidden>📸 인스타 AI</a></div><div class="account-tools"><span id="accountName"></span><button id="logoutBtn" class="logout-btn" type="button">로그아웃</button></div></header>
 <main class="dashboard">
 <section class="panel calendar-panel"><div class="section-head"><div><small>SCHEDULE</small><h2>업무 캘린더</h2></div><div class="month-nav"><button id="prev">‹</button><b id="monthTitle"></b><button id="next">›</button></div></div><div class="calendar-rules"><div class="calendar-rules-head"><b>키워드 색상</b><span>일정에 키워드가 포함되면 자동 적용</span></div><form id="ruleForm" class="rule-add"><input id="ruleKeyword" placeholder="예: 회의"><input id="ruleColor" type="color" value="#e8ddff"><button>등록</button></form><div id="ruleList" class="rules"></div></div><div class="week"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div><div id="calendar" class="calendar"></div><div class="cal-help">날짜를 클릭하면 일정을 추가할 수 있어요. 등록된 일정 블록을 다른 날짜로 드래그하면 이동해요. (연차·공휴일은 제외)</div></section>
 <section class="panel todo-panel"><div class="section-head"><div><small>MY TASKS</small><h2>TODO</h2></div><div class="todo-head-actions"><button type="button" class="discontinue-open" id="discontinueOpen">☑ 단종 예정</button><span class="count" id="todoCount"></span></div></div><form id="todoForm" class="add-row"><input id="todoInput" autocomplete="off" spellcheck="false" placeholder="할 일을 입력하세요"><select id="todoStatus"><option value="before">할 일</option><option value="done">완료</option></select><button>추가</button></form>
@@ -115,11 +116,13 @@ let todoHasCompletedAt=false, todoWriteInProgress=false;
 const lockScreen=$('#lockScreen'),lockForm=$('#lockForm'),lockPassword=$('#lockPassword'),lockNickname=$('#lockNickname'),lockError=$('#lockError'),loginSubmit=$('#loginSubmit');
 let dashboardUser=null;
 function showLogin(message=''){
- dashboardUser=null;window.JeiLeave?.reset();lockScreen.classList.remove('hidden');$('#accountName').textContent='';
+ dashboardUser=null;$('#instagramAiLink').hidden=true;window.JeiLeave?.reset();lockScreen.classList.remove('hidden');$('#accountName').textContent='';
  lockError.textContent=message;lockPassword.value='';lockNickname.focus();
 }
 async function enterDashboard(user,nickname){
  dashboardUser=user;
+ $('#instagramAiLink').hidden=true;
+ void db.functions.invoke('instagram-ai',{body:{action:'health'}}).then(({data,error})=>{if(!error&&data?.ready&&dashboardUser?.id===user.id)$('#instagramAiLink').hidden=false}).catch(()=>{});
  lockScreen.classList.add('hidden');
  $('#accountName').textContent=nickname||user.user_metadata?.nickname||'';
  // After switching accounts always discard the previous user's in-memory data.
